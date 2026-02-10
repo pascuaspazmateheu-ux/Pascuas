@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Diseñador de Relojes - Pascuas</title>
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .panel {
+      width: 300px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 6px;
+      margin-top: 5px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 50%;
+    }
+
+    button {
+      margin-top: 15px;
+      cursor: pointer;
+      background: #ff9800;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="panel">
+  <h2>Decoración</h2>
+
+  <label>Título</label>
+  <input type="text" id="titulo" placeholder="Título libre">
+
+  <label>Color reloj</label>
+  <input type="color" id="colorReloj" value="#ff9800">
+
+  <label>Color texto / decoración</label>
+  <input type="color" id="colorTexto" value="#333333">
+
+  <label>
+    <input type="checkbox" id="numeros" checked>
+    Mostrar números
+  </label>
+
+  <label>
+    <input type="checkbox" id="huevos">
+    Huevos de Pascua
+  </label>
+
+  <label>
+    <input type="checkbox" id="estrellas">
+    Estrellas decorativas
+  </label>
+
+  <button onclick="descargarPDF()">Descargar PDF</button>
+</div>
+
+<canvas id="canvas" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function dibujar() {
+  const titulo = tituloInput.value;
+  const relojColor = colorReloj.value;
+  const decoColor = colorTexto.value;
+
+  ctx.clearRect(0, 0, 400, 400);
+
+  // Reloj
+  ctx.beginPath();
+  ctx.arc(200, 200, 170, 0, Math.PI * 2);
+  ctx.fillStyle = relojColor;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#333";
+  ctx.stroke();
+
+  // Texto
+  ctx.fillStyle = decoColor;
+  ctx.textAlign = "center";
+  ctx.font = "bold 28px Arial";
+  ctx.fillText(titulo || "Título libre", 200, 90);
+  ctx.font = "20px Arial";
+  ctx.fillText("Pascuas", 200, 120);
+
+  // Números
+  if (numeros.checked) {
+    ctx.font = "18px Arial";
+    for (let i = 1; i <= 12; i++) {
+      const angle = (i * 30 - 90) * Math.PI / 180;
+      ctx.fillText(
+        i,
+        200 + Math.cos(angle) * 130,
+        205 + Math.sin(angle) * 130
+      );
+    }
+  }
+
+  // Huevos
+  if (huevos.checked) {
+    ctx.font = "24px Arial";
+    ctx.fillText("🥚", 200, 280);
+    ctx.fillText("🐰", 200, 310);
+  }
+
+  // Estrellas
+  if (estrellas.checked) {
+    ctx.font = "20px Arial";
+    ctx.fillText("⭐", 100, 200);
+    ctx.fillText("⭐", 300, 200);
+  }
+
+  // Manecillas
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(200, 200);
+  ctx.lineTo(200, 120);
+  ctx.stroke();
+
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(200, 200);
+  ctx.lineTo(260, 200);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(200, 200, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#333";
+  ctx.fill();
+}
+
+function descargarPDF() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({
+    unit: "px",
+    format: [400, 400]
+  });
+  pdf.addImage(canvas.toDataURL(), "PNG", 0, 0, 400, 400);
+  pdf.save("reloj-pascuas.pdf");
+}
+
+const tituloInput = document.getElementById("titulo");
+const colorReloj = document.getElementById("colorReloj");
+const colorTexto = document.getElementById("colorTexto");
+const numeros = document.getElementById("numeros");
+const huevos = document.getElementById("huevos");
+const estrellas = document.getElementById("estrellas");
+
+document.querySelectorAll("input").forEach(el =>
+  el.addEventListener("input", dibujar)
+);
+
+dibujar();
+</script>
+
+</body>
+</html>
